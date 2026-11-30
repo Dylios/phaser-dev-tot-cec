@@ -90,5 +90,104 @@
   "title": "Choisis ton personnage",
   "sub": "Celui ou celle qui partira en expédition",
   "ok": "En route"
+ },
+ "fx": {
+  "prologue": {
+   "shadow": {
+    "alpha": 0.8,
+    "h": 0.34
+   },
+   "pools": [
+    {
+     "x": 408,
+     "y": 318,
+     "r": 190,
+     "a": 0.34,
+     "tint": "#ffa94d",
+     "flicker": true
+    },
+    {
+     "x": 408,
+     "y": 440,
+     "r": 330,
+     "a": 0.1,
+     "tint": "#ff9a40",
+     "squash": 0.6
+    },
+    {
+     "x": 342,
+     "y": 306,
+     "r": 70,
+     "a": 0.22,
+     "tint": "#ffb860",
+     "flicker": true
+    },
+    {
+     "x": 469,
+     "y": 308,
+     "r": 70,
+     "a": 0.22,
+     "tint": "#ffb860",
+     "flicker": true
+    },
+    {
+     "x": 103,
+     "y": 420,
+     "r": 95,
+     "a": 0.22,
+     "tint": "#ffa040",
+     "squash": 0.8,
+     "flicker": true
+    },
+    {
+     "x": 716,
+     "y": 420,
+     "r": 95,
+     "a": 0.22,
+     "tint": "#ffa040",
+     "squash": 0.8,
+     "flicker": true
+    },
+    {
+     "x": 225,
+     "y": 290,
+     "r": 70,
+     "a": 0.2,
+     "tint": "#ffb860",
+     "flicker": true
+    },
+    {
+     "x": 408,
+     "y": 235,
+     "r": 120,
+     "a": 0.2,
+     "tint": "#9cb8ff",
+     "squash": 0.45
+    }
+   ],
+   "tint": {
+    "wall_stone_side_left_sconce_01": "#cfc3b0",
+    "wall_stone_side_right_sconce_01": "#cfc3b0",
+    "wall_stone_side_left_window_02": "#ddd0ba",
+    "wall_stone_side_right_window_02": "#ddd0ba"
+   },
+   "flip": [
+    {
+     "key": "wall_stone_low_01",
+     "x": 266
+    },
+    {
+     "key": "wall_stone_low_01",
+     "x": 548
+    }
+   ],
+   "lights": [
+    {
+     "i": 0,
+     "y": 135,
+     "r": 82
+    }
+   ]
+  }
  }
 }

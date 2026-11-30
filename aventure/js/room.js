@@ -199,6 +199,7 @@
     /* Construit tout le contenu de la pièce depuis this.cfg (réutilisable par l'éditeur). */
     buildWorld() {
       const cfg = this.cfg;
+      this.fx = ((this.game && this.game.fx) || {})[cfg.id] || null;
       this.solids = [];
       this.talkables = []; this.tipObjs = [];
       (cfg.floors || []).forEach((f) => this.addFloor(f));
@@ -207,7 +208,40 @@
       this.addPlayer();
       this.spawnCompanions();
       (cfg.lights || []).forEach((L) => this.addLight(L));
+      this.applyFx();
       this.refreshAll();
+    }
+
+    /* Retouches d'ambiance propres à une pièce (data/game.json > fx > <id de la pièce>), séparées de
+       la mise en page : l'éditeur ne les écrase pas. Ombres de contact, flaques de lumière au sol,
+       teinte de certains murs, panneaux retournés, ajustement des lumières. */
+    applyFx() {
+      this._fxParts = this._fxParts || [];
+      const fx = this.fx;
+      if (!fx) return;
+      (fx.pools || []).forEach((P) => {
+        const im = this.add.image(P.x, P.y, 'glow').setBlendMode(Phaser.BlendModes.ADD)
+          .setScale((P.r || 80) / 64, ((P.r || 80) / 64) * (P.squash || 0.55)).setAlpha(P.a != null ? P.a : 0.25).setDepth(5);
+        if (P.tint) im.setTint(parseInt(String(P.tint).replace('#', '0x'), 16));
+        if (P.flicker) {
+          this.tweens.add({ targets: im, alpha: (P.a != null ? P.a : 0.25) * 0.78, duration: 380 + Math.random() * 300,
+            yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        }
+        this._fxParts.push(im);
+      });
+      (this.cfg.objects || []).forEach((o) => {
+        if (!o._img) return;
+        const t = (fx.tint || {})[o.key];
+        if (t) o._img.setTint(parseInt(String(t).replace('#', '0x'), 16));
+        if ((fx.flip || []).some((f) => f.key === o.key && f.x === o.x)) o._img.setFlipX(!o._img.flipX);
+      });
+      (fx.lights || []).forEach((a) => {
+        const L = (this.cfg.lights || [])[a.i];
+        if (!L || !L._img) return;
+        if (a.x != null) L._img.x = a.x;
+        if (a.y != null) L._img.y = a.y;
+        if (a.r != null) L._img.setScale(a.r / 64);
+      });
     }
 
     /* Détruit tout le contenu (avant de recharger une autre version de la pièce). */
@@ -219,6 +253,8 @@
         .forEach((e) => e && this.destroyEntity(e));
       this.solids = [];
       this.talkables = []; this.tipObjs = [];
+      (this._fxParts || []).forEach((p) => { if (p && p.scene) { this.tweens.killTweensOf(p); p.destroy(); } });
+      this._fxParts = [];
     }
 
     /* Détruit les éléments graphiques d'une entité (objet, pnj, lumière, sol…). */
@@ -392,9 +428,17 @@
       o._parts = [img];
 
       if (layer === 'object' && o.shadow !== false) {
-        const w = img.displayWidth * (o.shadowW || 0.9);
-        o._parts.push(this.add.image(o.x, o.y - 1, 'shadow')
-          .setDisplaySize(w, clamp(w * 0.2, 6, 20)).setAlpha(0.5).setDepth(depth - 0.5));
+        const fxs = this.fx && this.fx.shadow;
+        if (fxs) {
+          const w = o.fp ? Math.max(o.fp[0] * 1.3, img.displayWidth * 0.5) : img.displayWidth * (o.shadowW || 0.9);
+          const h = clamp(w * (fxs.h || 0.3), 8, 28);
+          o._parts.push(this.add.image(o.x, o.y + h * 0.3, 'shadow')
+            .setDisplaySize(w, h).setAlpha(fxs.alpha || 0.6).setDepth(depth - 0.5));
+        } else {
+          const w = img.displayWidth * (o.shadowW || 0.9);
+          o._parts.push(this.add.image(o.x, o.y - 1, 'shadow')
+            .setDisplaySize(w, clamp(w * 0.2, 6, 20)).setAlpha(0.5).setDepth(depth - 0.5));
+        }
       }
 
       o._solid = layer === 'object' && o.solid !== false;
@@ -418,7 +462,7 @@
       const img = this.makeImage(n, sc, key);
       const depth = n.sortY != null ? n.sortY : n.y;
       img.setDepth(depth);
-      const sh = this.add.image(n.x, n.y - 1, 'shadow').setDisplaySize(img.displayWidth * 0.9, 9).setAlpha(0.45).setDepth(depth - 0.5);
+      const sh = this.add.image(n.x, n.y - 1, 'shadow').setDisplaySize(img.displayWidth * 0.9, this.fx ? 12 : 9).setAlpha(this.fx ? 0.6 : 0.45).setDepth(depth - 0.5);
       n._img = img;
       n._parts = [img, sh];
       const w = n.fp ? n.fp[0] : 16, h = n.fp ? n.fp[1] : 8;
@@ -435,7 +479,7 @@
       const sc = this.spriteScale(key, P);
       this.player = this.makeImage(P, sc, key).setDepth(P.y);
       this.pShadow = this.add.image(P.x, P.y - 1, 'shadow')
-        .setDisplaySize(this.player.displayWidth * 0.9, 9).setAlpha(0.55).setDepth(P.y - 0.5);
+        .setDisplaySize(this.player.displayWidth * 0.9, this.fx ? 12 : 9).setAlpha(this.fx ? 0.65 : 0.55).setDepth(P.y - 0.5);
       this.speed = P.speed || 150;
       P._img = this.player;
       P._parts = [this.player, this.pShadow];

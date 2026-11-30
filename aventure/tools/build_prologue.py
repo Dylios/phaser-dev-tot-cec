@@ -45,7 +45,7 @@ for s in re.findall(r'assets/[\w/\-\.]+\.(?:png|jpg|webp|svg)', json.dumps(room)
 # --- locuteurs : seulement ceux qui parlent dans la pièce
 text = json.dumps(room, ensure_ascii=False)
 speakers = {n: v for n, v in game.get('speakers', {}).items() if f'"who": "{n}"' in text}
-pub_game = {'playerChoice': pc, 'speakers': speakers, 'companions': [], 'fragments': [], 'quest': []}
+pub_game = {'playerChoice': pc, 'fx': {ROOM: (game.get('fx') or {}).get(ROOM)} if (game.get('fx') or {}).get(ROOM) else {}, 'speakers': speakers, 'companions': [], 'fragments': [], 'quest': []}
 for v in speakers.values():
     if v.get('portrait'): files.add(v['portrait'])
 
