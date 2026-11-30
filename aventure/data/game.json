@@ -75,5 +75,20 @@
   {
    "text": "Parle au grimoire, sur le lutrin"
   }
- ]
+ ],
+ "playerChoice": {
+  "rooms": [
+   "prologue"
+  ],
+  "keys": [
+   "invite_h30_01",
+   "invite_f30_01",
+   "invite_h55_02",
+   "invite_f55_01"
+  ],
+  "scale": 0.3,
+  "title": "Choisis ton personnage",
+  "sub": "Celui ou celle qui partira en expédition",
+  "ok": "En route"
+ }
 }

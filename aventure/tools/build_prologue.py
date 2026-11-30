@@ -31,8 +31,10 @@ for k in sorted(keys):
         pub_assets[k] = assets[k]; files.add('assets/' + assets[k])
     else:
         print('! texture sans fichier :', k)
+pc = game.get('playerChoice') or {}
+choice_keys = pc.get('keys', []) if ROOM in pc.get('rooms', []) else []
 pub_chars = {}
-for k in sorted(keys):
+for k in sorted(keys | set(choice_keys)):
     if k in chars:
         pub_chars[k] = chars[k]; files.add('assets/' + chars[k]['sheet'])
 
@@ -43,7 +45,7 @@ for s in re.findall(r'assets/[\w/\-\.]+\.(?:png|jpg|webp|svg)', json.dumps(room)
 # --- locuteurs : seulement ceux qui parlent dans la pièce
 text = json.dumps(room, ensure_ascii=False)
 speakers = {n: v for n, v in game.get('speakers', {}).items() if f'"who": "{n}"' in text}
-pub_game = {'speakers': speakers, 'companions': [], 'fragments': [], 'quest': []}
+pub_game = {'playerChoice': pc, 'speakers': speakers, 'companions': [], 'fragments': [], 'quest': []}
 for v in speakers.values():
     if v.get('portrait'): files.add(v['portrait'])
 
@@ -52,7 +54,7 @@ if os.path.exists(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT + '/data'); os.makedirs(OUT + '/js')
 def dump(name, obj): json.dump(obj, open(f'{OUT}/data/{name}', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 dump(ROOM + '.json', room); dump('assets.json', pub_assets); dump('characters.json', pub_chars); dump('game.json', pub_game)
-for f in ('controls.js', 'room.js', 'orientation.js', 'main.js'): shutil.copy(f'{SRC}/js/{f}', f'{OUT}/js/{f}')
+for f in ('controls.js', 'room.js', 'perso.js', 'orientation.js', 'main.js'): shutil.copy(f'{SRC}/js/{f}', f'{OUT}/js/{f}')
 for f in ('style.css', 'phaser.min.js'): shutil.copy(f'{SRC}/{f}', f'{OUT}/{f}')
 # --- page d'entrée : l'index du jeu, sans éditeur ni manifeste, avec les crochets du site
 html = open(f'{SRC}/index.html', encoding='utf-8').read()

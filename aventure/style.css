@@ -274,3 +274,19 @@ body.edit #quest, body.edit #frags, body.edit #reset, body.edit #toast, body.edi
 #book-full{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s;pointer-events:none;user-select:none}
 #book-left{position:absolute;object-fit:contain;opacity:0;transition:opacity .7s;mix-blend-mode:multiply;pointer-events:none;user-select:none;
   -webkit-mask-image:radial-gradient(ellipse closest-side,#000 64%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 64%,transparent 100%)}
+
+/* ---- écran de choix du personnage ---- */
+#perso{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:radial-gradient(#3a2518,#0b0705 78%);padding:10px;transition:opacity .35s;overflow:hidden}
+#perso.out{opacity:0;pointer-events:none}
+#perso .pc-in{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
+#perso h2{margin:0;font:600 clamp(17px,4.2vh,26px) Georgia,serif;color:var(--or);letter-spacing:.05em;text-align:center}
+#perso .pc-sub{margin:0;font:italic clamp(12px,2.6vh,15px) Georgia,serif;color:var(--ivoire);opacity:.8;text-align:center}
+#perso .pc-row{display:flex;gap:clamp(6px,1.6vw,16px);justify-content:center;margin:4px 0}
+#perso .pc-card{display:flex;align-items:flex-end;justify-content:center;padding:10px 8px 6px;cursor:pointer;
+  background:linear-gradient(#3a2518,#2a1b14);border:2px solid #6b5a3a;border-radius:10px;
+  box-shadow:inset 0 0 0 3px #2a1b14,inset 0 0 0 4px #c9a24a33;transition:transform .15s,border-color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+#perso .pc-card:hover{border-color:#a98a45}
+#perso .pc-card.on{border-color:var(--or);transform:translateY(-4px);box-shadow:0 0 26px #c9a24a88,inset 0 0 0 3px #2a1b14,inset 0 0 0 4px #c9a24a99}
+#perso .pc-spr{background-repeat:no-repeat;image-rendering:auto}
+#perso .pc-ok{margin-top:4px;padding:9px 30px;font:600 16px Georgia,serif;letter-spacing:.06em;color:var(--bois);background:var(--or);border:0;border-radius:6px;cursor:pointer;transition:opacity .2s}
+#perso .pc-ok:disabled{opacity:.3;cursor:default}
