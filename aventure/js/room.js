@@ -246,7 +246,7 @@
     }
 
     spriteScale(key, o) {
-      const base = this.placeholders.has(key) ? 1 : ((this.cfg.assetScale || {})[key] ?? 1);
+      const base = (this.placeholders.has(key) && !this.chars[key]) ? 1 : ((this.cfg.assetScale || {})[key] ?? 1);
       return base * ((o && o.scale) ?? 1);
     }
 
