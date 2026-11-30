@@ -137,6 +137,14 @@
         g.addColorStop(1, 'rgba(255,140,40,0)');
         c.fillStyle = g; c.fillRect(0, 0, w, h);
       });
+      this.makeCanvasTexture('shadow_soft', 64, 64, (c, w, h) => {
+        const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+        g.addColorStop(0, 'rgba(8,4,0,0.9)');
+        g.addColorStop(0.55, 'rgba(8,4,0,0.8)');
+        g.addColorStop(0.85, 'rgba(8,4,0,0.28)');
+        g.addColorStop(1, 'rgba(8,4,0,0)');
+        c.fillStyle = g; c.fillRect(0, 0, w, h);
+      });
       this.makeCanvasTexture('shadow', 64, 64, (c, w, h) => {
         const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
         g.addColorStop(0, 'rgba(0,0,0,0.85)');
@@ -210,6 +218,19 @@
       (cfg.lights || []).forEach((L) => this.addLight(L));
       this.applyFx();
       this.refreshAll();
+    }
+
+    /* Direction de l'ombre en (x, y) : à l'opposé des sources de lumière (fx.shadowLights), pondérées par 1/distance². */
+    shadowDir(x, y) {
+      const src = (this.fx && this.fx.shadowLights) || [];
+      let vx = 0, vy = 0;
+      src.forEach((L) => {
+        const dx = x - L.x, dy = (y - L.y) * 1.6, d2 = Math.max(dx * dx + dy * dy, 900);
+        const k = (L.k || 1) / d2;
+        vx += dx * k; vy += dy * k;
+      });
+      const m = Math.hypot(vx, vy) || 1;
+      return { x: vx / m, y: vy / m };
     }
 
     /* Retouches d'ambiance propres à une pièce (data/game.json > fx > <id de la pièce>), séparées de
@@ -430,10 +451,12 @@
       if (layer === 'object' && o.shadow !== false) {
         const fxs = this.fx && this.fx.shadow;
         if (fxs) {
-          const w = o.fp ? Math.max(o.fp[0] * 1.3, img.displayWidth * 0.5) : img.displayWidth * (o.shadowW || 0.9);
-          const h = clamp(w * (fxs.h || 0.3), 8, 28);
-          o._parts.push(this.add.image(o.x, o.y + h * 0.3, 'shadow')
-            .setDisplaySize(w, h).setAlpha(fxs.alpha || 0.6).setDepth(depth - 0.5));
+          const w = o.fp ? Math.max(o.fp[0] * 1.15, img.displayWidth * 0.4) : img.displayWidth * (o.shadowW || 0.85);
+          const h = clamp(w * (fxs.h || 0.3), 9, 32);
+          const d = this.shadowDir(o.x, o.y), H = img.displayHeight;
+          const sh = this.add.image(o.x + d.x * (w * 0.1 + H * 0.08), o.y - h * 0.08 + d.y * (h * 0.12 + H * 0.02), 'shadow_soft')
+            .setDisplaySize(w + H * 0.1, h).setAlpha(fxs.alpha || 0.6).setDepth(depth - 0.5);
+          o._shadow = sh; o._parts.push(sh);
         } else {
           const w = img.displayWidth * (o.shadowW || 0.9);
           o._parts.push(this.add.image(o.x, o.y - 1, 'shadow')
@@ -462,7 +485,9 @@
       const img = this.makeImage(n, sc, key);
       const depth = n.sortY != null ? n.sortY : n.y;
       img.setDepth(depth);
-      const sh = this.add.image(n.x, n.y - 1, 'shadow').setDisplaySize(img.displayWidth * 0.9, this.fx ? 12 : 9).setAlpha(this.fx ? 0.6 : 0.45).setDepth(depth - 0.5);
+      const sh = this.fx
+        ? this.add.image(n.x, n.y - 3, 'shadow_soft').setDisplaySize(img.displayWidth * 0.8, 11).setAlpha(this.fx.shadow ? (this.fx.shadow.alpha || 0.6) : 0.5).setDepth(depth - 0.5)
+        : this.add.image(n.x, n.y - 1, 'shadow').setDisplaySize(img.displayWidth * 0.9, 9).setAlpha(0.45).setDepth(depth - 0.5);
       n._img = img;
       n._parts = [img, sh];
       const w = n.fp ? n.fp[0] : 16, h = n.fp ? n.fp[1] : 8;
@@ -478,8 +503,9 @@
       this.ensureTexture(key, { w: 28, h: 62, person: true, color: '#f3e9d2', hair: '#4a2f1e' });
       const sc = this.spriteScale(key, P);
       this.player = this.makeImage(P, sc, key).setDepth(P.y);
-      this.pShadow = this.add.image(P.x, P.y - 1, 'shadow')
-        .setDisplaySize(this.player.displayWidth * 0.9, this.fx ? 12 : 9).setAlpha(this.fx ? 0.65 : 0.55).setDepth(P.y - 0.5);
+      this.pShadow = this.fx
+        ? this.add.image(P.x, P.y - 3, 'shadow_soft').setDisplaySize(this.player.displayWidth * 0.6, 12).setAlpha(this.fx.shadow ? (this.fx.shadow.alpha || 0.6) : 0.5).setDepth(P.y - 0.5)
+        : this.add.image(P.x, P.y - 1, 'shadow').setDisplaySize(this.player.displayWidth * 0.9, 9).setAlpha(0.55).setDepth(P.y - 0.5);
       this.speed = P.speed || 150;
       P._img = this.player;
       P._parts = [this.player, this.pShadow];
@@ -607,7 +633,10 @@
 
       const p = this.player;
       p.setDepth(p.y);
-      this.pShadow.setPosition(p.x, p.y - 1).setDepth(p.y - 0.5);
+      if (this.fx) {
+        const d = this.shadowDir(p.x, p.y);
+        this.pShadow.setPosition(p.x + d.x * 5, p.y - 3 + d.y * 1.5).setDepth(p.y - 0.5);
+      } else this.pShadow.setPosition(p.x, p.y - 1).setDepth(p.y - 0.5);
 
       // objet ou personnage à portée
       let best = null, bd = 1e9;
