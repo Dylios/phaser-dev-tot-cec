@@ -4,14 +4,14 @@
   "background": "#0b0705",
   "camera": {"minZoom":0.85,"maxZoom":3.2},
   "floors": [
-    {"key":"floor_flagstone_mossy_01","x":65,"y":221,"w":676,"h":284,"tileScale":0.2},
+    {"key":"floor_flagstone_mossy_01","x":73,"y":205,"w":687,"h":303,"tileScale":0.2},
     {"key":"floor_flagstone_mossy_01","x":199,"y":51,"w":423,"h":187,"tileScale":0.05}
   ],
   "walkable": [
     {"x":159,"y":305,"w":506,"h":59},
     {"x":127,"y":361,"w":584,"h":71},
     {"x":181,"y":258,"w":456,"h":59},
-    {"x":356,"y":414,"w":109,"h":94},
+    {"x":357,"y":431,"w":102,"h":77},
     {"x":262,"y":234,"w":308,"h":34}
   ],
   "assetScale": {
@@ -164,7 +164,8 @@
     "chest_compass_open_left_01": 0.23,
     "table_chapel_book_02": 0.31,
     "bench_chapel_cloth_02": 0.28,
-    "cupboard_ajar_02": 0.2
+    "cupboard_ajar_02": 0.2,
+    "archway_wood_01": 1
   },
   "player": {"x":408,"y":400,"speed":150,"face":"up"},
   "objects": [
@@ -175,12 +176,11 @@
     {"key":"wall_stone_back_niche_book_01","x":253,"y":240,"layer":"wall"},
     {"key":"wall_stone_back_window_01","x":408,"y":240,"layer":"wall"},
     {"key":"wall_stone_back_niche_compass_01","x":563,"y":240,"layer":"wall"},
-    {"key":"rug_red_compass_large_flat_01","x":408,"y":372,"layer":"floor"},
+    {"key":"rug_red_compass_large_flat_01","x":408,"y":444,"layer":"floor"},
     {"key":"ivy_wall_hanging_01","x":611,"y":215,"layer":"walldecor"},
-    {"key":"altar_book_01","x":408,"y":317,"fp":[60,26],"label":"Ouvrir","reach":40,"talk":[{"who":"Grimoire","book":true,"glow":[0,-80],"not":"grimoire_lu","sets":"grimoire_lu","text":[{"do":"left","img":"interrogation"},"Tiens, un visiteur. Je n'attendais personne, mais je ne suis pas difficile.",{"do":"left","img":"plume"},"Une expédition se prépare, et ton nom figure sur le registre.",{"do":"left","img":"transports"},"Départ : **{date}**.",{"do":"left","img":"manoir"},"Destination : **{lieu}**. Je suis un livre discret.",{"do":"left","img":"agenda"},"Note ça quelque part. Je ne suis pas un agenda.",{"do":"left","img":"enveloppe"},"Les détails arrivent.",{"do":"left","img":"tenue"},"Cire tes chaussures et repasse ton costume ou ta robe.",{"do":"left","img":"couple"},{"do":"card"}]},{"who":"Grimoire","book":true,"glow":[0,-80],"needs":"grimoire_lu","text":[{"do":"left","img":"couple"},{"do":"card"}]}]},
-    {"key":"candlestick_floor_01","x":336,"y":340,"fp":[14,8]},
-    {"key":"candlestick_floor_01","x":480,"y":340,"fp":[14,8]},
-    {"key":"bench_chapel_cloth_01","x":214,"y":407,"fp":[120,52],"scale":1.603,"order":38},
+    {"key":"altar_book_01","x":407,"y":306,"fp":[97,50],"label":"Ouvrir","reach":40,"talk":[{"who":"Grimoire","book":true,"glow":[0,-80],"not":"grimoire_lu","sets":"grimoire_lu","text":[{"do":"left","img":"interrogation"},"Tiens, un visiteur. Je n'attendais personne, mais je ne suis pas difficile.",{"do":"left","img":"plume"},"Une expédition se prépare, et ton nom figure sur le registre.",{"do":"left","img":"transports"},"Départ : **{date}**.",{"do":"left","img":"manoir"},"Destination : **{lieu}**. Je suis un livre discret.",{"do":"left","img":"agenda"},"Note ça quelque part. Je ne suis pas un agenda.",{"do":"left","img":"enveloppe"},"Les détails arrivent.",{"do":"left","img":"tenue"},"Cire tes chaussures et repasse ton costume ou ta robe.",{"do":"left","img":"couple"},{"do":"card"}]},{"who":"Grimoire","book":true,"glow":[0,-80],"needs":"grimoire_lu","text":[{"do":"left","img":"couple"},{"do":"card"}]}]},
+    {"key":"candlestick_floor_01","x":342,"y":306,"fp":[14,8]},
+    {"key":"candlestick_floor_01","x":469,"y":308,"fp":[14,8]},
     {"key":"stool_wood_letter_01","x":483,"y":253,"fp":[22,14],"scale":1.248},
     {"key":"urn_terracotta_fern_01","x":116,"y":419,"fp":[24,14]},
     {"key":"column_broken_candles_01","x":225,"y":265,"fp":[26,14],"scale":0.763},
@@ -195,8 +195,9 @@
     {"key":"wall_stone_low_01","x":548,"y":513,"order":50},
     {"key":"chest_compass_open_left_01","x":184,"y":323,"scale":0.563},
     {"key":"table_chapel_book_02","x":597,"y":270,"scale":0.679},
-    {"key":"bench_chapel_cloth_02","x":609,"y":398,"fp":[116,58]},
-    {"key":"tichat_01","x":543,"y":296,"wander":0,"solid":false,"label":"Caresser","talk":[{"who":"Ti Chat","text":["Miaou."]}],"portrait":"portraits/tichat.png"}
+    {"key":"bench_chapel_cloth_02","x":604,"y":397,"fp":[79,40],"scale":0.72},
+    {"key":"tichat_01","x":543,"y":296,"wander":0,"solid":false,"label":"Caresser","talk":[{"who":"Ti Chat","text":["Miaou."]}],"portrait":"portraits/tichat.png"},
+    {"key":"bench_chapel_cloth_02","x":224,"y":397,"fp":[79,40],"scale":0.72,"flipX":true}
   ],
   "npcs": [
 
