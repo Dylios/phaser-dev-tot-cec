@@ -258,7 +258,10 @@
       });
       if (fx.noShadow) {            // essai : aucune ombre (objets, PNJ, joueur)
         [].concat(this.cfg.objects || [], this.cfg.npcs || []).forEach((e) => {
-          (e._parts || []).forEach((q) => { if (q && q.texture && /^shadow/.test(q.texture.key)) q.setVisible(false); });
+          e._parts = (e._parts || []).filter((q) => {
+            if (q && q.texture && /^shadow/.test(q.texture.key)) { q.destroy(); return false; }   // détruites : refreshAll() les rendrait sinon visibles
+            return true;
+          });
         });
         if (this.pShadow) this.pShadow.setVisible(false);
       }
