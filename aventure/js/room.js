@@ -256,6 +256,12 @@
         if (t) o._img.setTint(parseInt(String(t).replace('#', '0x'), 16));
         if ((fx.flip || []).some((f) => f.key === o.key && f.x === o.x)) o._img.setFlipX(!o._img.flipX);
       });
+      if (fx.noShadow) {            // essai : aucune ombre (objets, PNJ, joueur)
+        [].concat(this.cfg.objects || [], this.cfg.npcs || []).forEach((e) => {
+          (e._parts || []).forEach((q) => { if (q && q.texture && /^shadow/.test(q.texture.key)) q.setVisible(false); });
+        });
+        if (this.pShadow) this.pShadow.setVisible(false);
+      }
       (fx.lights || []).forEach((a) => {
         const L = (this.cfg.lights || [])[a.i];
         if (!L || !L._img) return;
